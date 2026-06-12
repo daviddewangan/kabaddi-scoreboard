@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro Kabaddi Digital Board - TV Mode</title>
+    <style>
+        @font-face {
+            font-family: 'digital-7';
+            src: url('./assets/fonts/digital7.ttf');
+        }
+        :root {
+            --bg-gradient: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+            --accent-color: #ffe96a;
+            --text-main: #ffffff;
+            --team-bar-text: #0f172a;
+            --timer-bg: radial-gradient(circle at center, #222c3b 0%, #3a4b74 100%);
+        }
+
+        /* Theme Variations */
+        body.theme-red {
+            --bg-gradient: radial-gradient(circle at center, #450a0a 0%, #000000 100%);
+            --accent-color: #f87171;
+            --timer-bg: radial-gradient(circle at center, #991b1b 0%, #450a0a 100%);
+        }
+        body.theme-green {
+            --bg-gradient: radial-gradient(circle at center, #064e3b 0%, #022c22 100%);
+            --accent-color: #34d399;
+            --timer-bg: radial-gradient(circle at center, #065f46 0%, #064e3b 100%);
+        }
+
+        body {
+            background: var(--bg-gradient);
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            color: var(--text-main);
+            transition: all 0.5s ease;
+        }
+
+        .board-container { display: flex; flex-direction: column; height: 100vh; }
+
+        .board-title {
+            font-size: 3vh;
+            text-align: center;
+            padding: 1vh 0;
+            background: rgba(0,0,0,0.4);
+            margin: 0;
+            letter-spacing: 5px;
+            font-weight: 700;
+        }
+
+        .team-board {
+            display: flex;
+            height: 20vh;
+            align-items: center;
+            background-color: var(--accent-color);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            z-index: 10;
+        }
+
+        .team_name_form {
+            border: none;
+            width: 90%;
+            font-size: 8vh;
+            background: transparent;
+            text-align: center;
+            font-weight: 900;
+            color: var(--team-bar-text);
+            outline: none;
+            text-transform: uppercase;
+        }
+        .ining_num{
+            border: none;
+            width: 90%;
+            font-size: 7vh;
+            background: transparent;
+            text-align: center;
+            font-weight: 900;
+            color: #fff;
+            outline: none;
+            text-transform: uppercase;
+        }
+
+        .vs { font-size: 8vh; font-weight: bold; color: #c90101; font-style: italic; padding: 0 3vw; }
+
+        .score-board { display: flex; flex: 1; height: 76vh; }
+
+        .score-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .score-points {
+            font-size: 55vh;
+            font-family: 'digital-7', sans-serif; 
+            line-height: 0.95;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .score-timer {
+            background: var(--timer-bg);
+            font-family: 'digital-7', sans-serif;
+            margin-top: -5vh;
+            width: 25vw;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-left: 5px solid var(--accent-color);
+            border-right: 5px solid var(--accent-color);
+            box-shadow: 0 0 40px rgba(0,0,0,0.6);
+            z-index: 5;
+        }
+
+        .timer-display { font-size: 16vh; font-weight: 400; margin: 0.5vh 0; font-family: 'digital-7', sans-serif; }
+
+        /* Action Row adjustments below metrics */
+        .action-cluster {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-top: -2vh;
+            z-index: 20;
+        }
+
+        /* Admin Control Panel Overlay */
+        .admin-panel {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.85);
+            padding: 10px 25px;
+            border-radius: 50px;
+            display: flex;
+            gap: 15px;
+            opacity: 0.1;
+            transition: opacity 0.3s ease, bottom 0.3s ease;
+            z-index: 100;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .admin-panel:hover { opacity: 1; bottom: 20px; }
+
+        .btn {
+            padding: 10px 22px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            background: #334155;
+            color: white;
+            text-transform: uppercase;
+            font-size: 13px;
+            transition: background 0.2s, transform 0.1s;
+        }
+        .btn:hover { background: #475569; }
+        .btn:active { transform: scale(0.96); }
+        .btn-start { background: #22c55e; }
+        .btn-start:hover { background: #16a34a; }
+        .btn-stop { background: #ef4444; }
+        .btn-stop:hover { background: #dc2626; }
+        
+        /* Specialized Warning Button Styling */
+        .btn-dod {
+            background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+            color: #fff;
+            font-size: 14px;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(234, 88, 12, 0.4);
+            margin-bottom: 1.5vh;
+            width: 80%;
+        }
+        .btn-dod:hover { background: linear-gradient(135deg, #fb923c 0%, #f97316 100%); }
+
+        hr {
+            width: 60%;
+            border: 0;
+            border-top: 2px solid rgba(255,255,255,0.2);
+            margin: 1vh 0;
+        }
+    </style>
+</head>
+<body id="mainBody">
+
+    <div class="board-container">
+        <h3 class="board-title">PRO KABADDI SESSION 2026</h3>
+        
+        <div class="team-board">
+            <div style="flex:1; display:flex; justify-content:center;">
+                <input id="teamName1" class="team_name_form" type="text" value="HOME">
+            </div>
+            <div class="vs">V/S</div>
+            <div style="flex:1; display:flex; justify-content:center;">
+                <input id="teamName2" class="team_name_form" type="text" value="AWAY">
+            </div>
+        </div>
+
+        <div class="score-board">
+            <div class="score-section">
+                <div id="pt1" class="score-points" onclick="changeScore('pt1', 1)">00</div>
+                <div class="action-cluster">
+                    <button class="btn" onclick="changeScore('pt1', -1)">REDUCE</button>
+                    <button class="btn" onclick="changeScore('pt1', 2)">+2</button>
+                    <button class="btn" onclick="changeScore('pt1', 3)">+3</button>
+                </div>
+            </div>
+
+            <div class="score-timer">
+                <div style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+                    <div style="flex:1; display:flex; justify-content:center; width: 100%;">
+                        <input id="inningVal" class="ining_num" type="text" value="1ST HALF">
+                    </div>
+                    <hr/>
+                </div>
+                <div style="font-size: 2.3vh; font-weight: bold; letter-spacing: 2px; color: rgba(255,255,255,0.7); margin-top: 0.5vh;">TIME REMAINING</div>
+                <div id="timerDisplay" class="timer-display">20:00</div>
+                
+                <button class="btn btn-dod" onclick="triggerDoOrDieAudio()">DO OR DIE</button>
+
+                <div style="display:flex; gap: 8px;">
+                    <button class="btn" onclick="adjustTimer(60)">+1m</button>
+                    <button class="btn" onclick="adjustTimer(-60)">-1m</button>
+                </div>
+            </div>
+
+            <div class="score-section">
+                <div id="pt2" class="score-points" onclick="changeScore('pt2', 1)">00</div>
+                <div class="action-cluster">
+                    <button class="btn" onclick="changeScore('pt2', -1)">REDUCE</button>
+                    <button class="btn" onclick="changeScore('pt2', 2)">+2</button>
+                    <button class="btn" onclick="changeScore('pt2', 3)">+3</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-panel">
+        <button class="btn btn-start" onclick="toggleTimer()">START/PAUSE</button>
+        <button class="btn btn-stop" onclick="resetTimer()">RESET</button>
+        <select id="themeSelector" class="btn" onchange="changeTheme(this.value)">
+            <option value="">Default Theme</option>
+            <option value="theme-red">Red Rage</option>
+            <option value="theme-green">Forest Green</option>
+        </select>
+        <button class="btn" onclick="clearBoardCache()" style="background: #475569; font-size: 11px; padding: 5px 10px;">RESET CACHE</button>
+        <span style="color: #94a3b8; font-size: 12px; align-self: center; font-weight: bold; letter-spacing: 1px;">ADMIN PANEL</span>
+    </div>
+
+    <audio id="startSound" src="./assets/sounds/matchStart.mpeg" preload="auto"></audio>
+    <audio id="warningSound" src="./assets/sounds/1minRemain.mpeg" preload="auto"></audio>
+    <audio id="endSound" src="./assets/sounds/matchEnd.mpeg" preload="auto"></audio>
+    <audio id="dodSound" src="./assets/sounds/doOrDie.mpeg" preload="auto"></audio>
+    <audio id="3minRemainSound" src="./assets/sounds/3minRemain.mpeg" preload="auto"></audio>
+    <audio id="5minRemainSound" src="./assets/sounds/5minRemain.mpeg" preload="auto"></audio>
+
+    <script>
+        let timeLeft = 1200; 
+        let timerId = null;
+        let isRunning = false;
+        
+        // Split milestones into discrete tracking monitors
+        let announced5Min = false;
+        let announced3Min = false;
+        let announced1Min = false;
+
+        const timerDisplay = document.getElementById('timerDisplay');
+        const mainBody = document.getElementById('mainBody');
+        const pt1Display = document.getElementById('pt1');
+        const pt2Display = document.getElementById('pt2');
+        const teamName1Input = document.getElementById('teamName1');
+        const teamName2Input = document.getElementById('teamName2');
+        const inningInput = document.getElementById('inningVal');
+        const themeSelector = document.getElementById('themeSelector');
+
+        function playAudioTrack(elementId) {
+            const track = document.getElementById(elementId);
+            if (track) {
+                track.currentTime = 0;
+                track.play().catch(err => console.log("Audio target error context: ", err));
+            }
+        }
+
+        function triggerDoOrDieAudio() {
+            playAudioTrack('dodSound');
+        }
+
+        function commitStateToStorage() {
+            localStorage.setItem('pk_timeLeft', timeLeft);
+            localStorage.setItem('pk_score1', pt1Display.innerText);
+            localStorage.setItem('pk_score2', pt2Display.innerText);
+            localStorage.setItem('pk_team1', teamName1Input.value);
+            localStorage.setItem('pk_team2', teamName2Input.value);
+            localStorage.setItem('pk_inning', inningInput.value);
+            localStorage.setItem('pk_theme', mainBody.className);
+            
+            // Persist all independent audio milestones
+            localStorage.setItem('pk_announced5Min', announced5Min);
+            localStorage.setItem('pk_announced3Min', announced3Min);
+            localStorage.setItem('pk_announced1Min', announced1Min);
+        }
+
+        function restoreStateFromStorage() {
+            if (localStorage.getItem('pk_timeLeft') !== null) {
+                timeLeft = parseInt(localStorage.getItem('pk_timeLeft'));
+                
+                announced5Min = (localStorage.getItem('pk_announced5Min') === 'true');
+                announced3Min = (localStorage.getItem('pk_announced3Min') === 'true');
+                announced1Min = (localStorage.getItem('pk_announced1Min') === 'true');
+                
+                pt1Display.innerText = localStorage.getItem('pk_score1');
+                pt2Display.innerText = localStorage.getItem('pk_score2');
+                teamName1Input.value = localStorage.getItem('pk_team1');
+                teamName2Input.value = localStorage.getItem('pk_team2');
+                inningInput.value = localStorage.getItem('pk_inning');
+                
+                const savedTheme = localStorage.getItem('pk_theme');
+                mainBody.className = savedTheme;
+                themeSelector.value = savedTheme;
+            }
+            updateTimerDisplay();
+        }
+
+        function clearBoardCache() {
+            if (confirm("Reset current display configuration metrics? All active states will clear.")) {
+                localStorage.clear();
+                window.location.reload();
+            }
+        }
+
+        [teamName1Input, teamName2Input, inningInput].forEach(element => {
+            element.addEventListener('input', commitStateToStorage);
+        });
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerDisplay.innerText = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function toggleTimer() {
+            if (isRunning) {
+                clearInterval(timerId);
+                isRunning = false;
+                commitStateToStorage();
+            } else {
+                if (timeLeft > 0) {
+                    playAudioTrack('startSound');
+                    
+                    isRunning = true;
+                    timerId = setInterval(() => {
+                        timeLeft--;
+                        updateTimerDisplay();
+                        
+                        if (timeLeft % 5 === 0) commitStateToStorage();
+
+                        // 5 Mins Remaining Check (300 Seconds)
+                        if (timeLeft === 308 && !announced5Min) {
+                            playAudioTrack('5minRemainSound');
+                            announced5Min = true;
+                            commitStateToStorage();
+                        }
+
+                        // 3 Mins Remaining Check (180 Seconds)
+                        if (timeLeft === 188 && !announced3Min) {
+                            playAudioTrack('3minRemainSound');
+                            announced3Min = true;
+                            commitStateToStorage();
+                        }
+
+                        // 1 Min Remaining Check (60 Seconds)
+                        if (timeLeft === 68 && !announced1Min) {
+                            playAudioTrack('warningSound');
+                            announced1Min = true;
+                            commitStateToStorage();
+                        }
+
+                        if (timeLeft <= 0) {
+                            clearInterval(timerId);
+                            playAudioTrack('endSound');
+                            isRunning = false;
+                            commitStateToStorage();
+                        }
+                    }, 1000);
+                }
+            }
+        }
+
+        function resetTimer() {
+            clearInterval(timerId);
+            isRunning = false;
+            timeLeft = 1200;
+            
+            // Clean slate milestones resets
+            announced5Min = false;
+            announced3Min = false;
+            announced1Min = false;
+            
+            updateTimerDisplay();
+            commitStateToStorage();
+        }
+
+        function adjustTimer(amount) {
+            timeLeft += amount;
+            if (timeLeft < 0) timeLeft = 0;
+            
+            // Dynamic back-tracking recovery reset conditions if timeline shifts up manually
+            if (timeLeft > 300) announced5Min = false;
+            if (timeLeft > 180) announced3Min = false;
+            if (timeLeft > 60)  announced1Min = false;
+            
+            updateTimerDisplay();
+            commitStateToStorage();
+        }
+
+        function changeScore(id, val) {
+            const el = document.getElementById(id);
+            let score = parseInt(el.innerText) + val;
+            if (score < 0) score = 0;
+            el.innerText = score.toString().padStart(2, '0');
+            commitStateToStorage();
+        }
+
+        function changeTheme(themeClass) {
+            mainBody.className = themeClass;
+            commitStateToStorage();
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                if (document.activeElement.tagName !== 'INPUT') {
+                    e.preventDefault();
+                    toggleTimer();
+                }
+            }
+        });
+
+        window.onload = function() {
+            restoreStateFromStorage();
+        };
+    </script>
+</body>
+</html>
