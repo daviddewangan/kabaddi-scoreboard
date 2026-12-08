@@ -283,18 +283,24 @@
     <audio id="3minRemainSound" src="./assets/sounds/3minRemain.mpeg" preload="auto"></audio>
     <audio id="5minRemainSound" src="./assets/sounds/5minRemain.mpeg" preload="auto"></audio>
 
-  <script>
-    const video = document.getElementById('myVideo');
+ <script>
+  const video = document.getElementById('myVideo');
+  let resetNextClick = false;
 
-    video.addEventListener('click', () => {
-      if (video.paused) {
-        video.currentTime = 0; // Start from the beginning whenever playing
-        video.play();
-      } else {
-        video.pause();         // Pause without resetting time
-      }
-    });
-  </script>
+  video.addEventListener('click', () => {
+    if (!resetNextClick) {
+      // 1st click: start from beginning and play
+      video.currentTime = 0;
+      video.play();
+      resetNextClick = true;
+    } else {
+      // 2nd click: pause and reset to beginning, without playing
+      video.pause();
+      video.currentTime = 0;
+      resetNextClick = false;
+    }
+  });
+</script>
 
     <script>
         let timeLeft = 1200; 
