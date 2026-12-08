@@ -225,6 +225,7 @@
                 <div id="timerDisplay" class="timer-display" onclick="toggleTimer()">20:00</div>
                 
                 <button class="btn btn-dod" onclick="triggerDoOrDieAudio()">DO OR DIE</button>
+                  <button class="btn btn-stop" onclick="resetTimer()">RESET</button>
 
                 <div style="display:flex; gap: 8px;">
                     <button class="btn" onclick="adjustTimer(60)">+1m</button>
@@ -244,7 +245,7 @@
             
         </div>
     </div>
-  <button class="btn btn-stop" onclick="resetTimer()">RESET</button>
+
     <div class="admin-panel">
         <select id="themeSelector" class="btn" onchange="changeTheme(this.value)">
             <option value="">Default Theme</option>
