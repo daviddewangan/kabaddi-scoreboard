@@ -88,13 +88,21 @@
 
         .score-board { display: flex; flex: 1; height: 76vh; }
 
-        .score-section {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            position: relative;
+       .score-section {
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          align-items: center;
+          position: relative;
+          opacity: 0;
+          visibility: hidden;
+          transition: opacity 0.2s ease, visibility 0.2s ease;
+        }
+        
+        .score-section:hover {
+          opacity: 1;
+          visibility: visible;
         }
 
         .score-points {
@@ -215,7 +223,7 @@
             <div class="score-section">
                 <div id="pt1" class="score-points" onclick="changeScore('pt1', 1)">00</div>
                 <div class="action-cluster">
-                    <button class="btn" onclick="changeScore('pt1', -1)">REDUCE</button>
+                    <button class="btn" onclick="changeScore('pt1', -1)">-</button>
                     <button class="btn" onclick="changeScore('pt1', 2)">+2</button>
                     <button class="btn" onclick="changeScore('pt1', 3)">+3</button>
                      <button class="btn" onclick="resetScore('pt1')">Set 0</button>
@@ -246,7 +254,7 @@
             <div class="score-section">
                 <div id="pt2" class="score-points" onclick="changeScore('pt2', 1)">00</div>
                 <div class="action-cluster">
-                    <button class="btn" onclick="changeScore('pt2', -1)">REDUCE</button>
+                    <button class="btn" onclick="changeScore('pt2', -1)">-</button>
                     <button class="btn" onclick="changeScore('pt2', 2)">+2</button>
                     <button class="btn" onclick="changeScore('pt2', 3)">+3</button>
                       <button class="btn" onclick="resetScore('pt2')">Set 0</button>
