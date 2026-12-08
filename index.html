@@ -166,7 +166,7 @@
         .btn:active { transform: scale(0.96); }
         .btn-start { background: #22c55e; }
         .btn-start:hover { background: #16a34a; }
-        .btn-stop { background: #ef4444; margin-bottom: 20px }
+        .btn-stop { background: #ef4444; margin-bottom: 10px }
         .btn-stop:hover { background: #dc2626; }
         
         /* Specialized Warning Button Styling */
@@ -189,9 +189,11 @@
         }
 
         video {
-      width: 600px;
-      cursor: pointer; /* Shows a hand icon so users know it's clickable */
-      display: block;
+         width: 500px;
+          cursor: pointer;
+          display: block;
+          background: transparent;
+          mix-blend-mode: screen; /* Drops black areas so background shows through */
     }
     </style>
 </head>
@@ -236,6 +238,8 @@
                     <button class="btn" onclick="adjustTimer(60)">+1m</button>
                     <button class="btn" onclick="adjustTimer(-60)">-1m</button>
                 </div>
+
+                 <video id="myVideo" src="./assets/sounds/30second.mp4" preload="auto"></video>
             </div>
 
             <div class="score-section">
@@ -246,7 +250,7 @@
                     <button class="btn" onclick="changeScore('pt2', 3)">+3</button>
                 </div>
 
-                <video id="myVideo" src="./assets/sounds/30second.mp4" preload="auto"></video>
+               
             </div>
 
           
