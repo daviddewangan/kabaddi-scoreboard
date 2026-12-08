@@ -218,6 +218,7 @@
                     <button class="btn" onclick="changeScore('pt1', -1)">REDUCE</button>
                     <button class="btn" onclick="changeScore('pt1', 2)">+2</button>
                     <button class="btn" onclick="changeScore('pt1', 3)">+3</button>
+                     <button class="btn" onclick="resetScore('pt1')">Set 0</button>
                 </div>
             </div>
 
@@ -248,6 +249,7 @@
                     <button class="btn" onclick="changeScore('pt2', -1)">REDUCE</button>
                     <button class="btn" onclick="changeScore('pt2', 2)">+2</button>
                     <button class="btn" onclick="changeScore('pt2', 3)">+3</button>
+                      <button class="btn" onclick="resetScore('pt2')">Set 0</button>
                 </div>
 
                
@@ -455,6 +457,13 @@
             if (score < 0) score = 0;
             el.innerText = score.toString().padStart(2, '0');
             commitStateToStorage();
+        }
+
+       function resetScore(id) {
+          const el = document.getElementById(id);
+          const score = 0;
+          el.innerText = score.toString().padStart(2, '0');
+          commitStateToStorage();
         }
 
         function changeTheme(themeClass) {
