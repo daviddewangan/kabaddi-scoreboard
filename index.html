@@ -187,6 +187,12 @@
             border-top: 2px solid rgba(255,255,255,0.2);
             margin: 1vh 0;
         }
+
+        video {
+      width: 600px;
+      cursor: pointer; /* Shows a hand icon so users know it's clickable */
+      display: block;
+    }
     </style>
 </head>
 <body id="mainBody">
@@ -241,6 +247,8 @@
                 </div>
             </div>
 
+            <video id="myVideo" src="./assets/sounds/30second.mp4" preload="auto"></video>
+
             
         </div>
     </div>
@@ -261,6 +269,15 @@
     <audio id="dodSound" src="./assets/sounds/doOrDie.mpeg" preload="auto"></audio>
     <audio id="3minRemainSound" src="./assets/sounds/3minRemain.mpeg" preload="auto"></audio>
     <audio id="5minRemainSound" src="./assets/sounds/5minRemain.mpeg" preload="auto"></audio>
+
+    <script>
+    const video = document.getElementById('myVideo');
+
+    video.addEventListener('click', () => {
+      video.currentTime = 0; // Jump back to the very beginning (0 seconds)
+      video.play();          // Play the video
+    });
+  </script>
 
     <script>
         let timeLeft = 1200; 
