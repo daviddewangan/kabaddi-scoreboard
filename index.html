@@ -89,22 +89,13 @@
         .score-board { display: flex; flex: 1; height: 76vh; }
 
        .score-section {
-          flex: 1;
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-          align-items: center;
-          position: relative;
-          opacity: 0;
-          visibility: hidden;
-          transition: opacity 0.2s ease, visibility 0.2s ease;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
         }
-        
-        .score-section:hover {
-          opacity: 1;
-          visibility: visible;
-        }
-
         .score-points {
             font-size: 55vh;
             font-family: 'digital-7', sans-serif; 
@@ -137,6 +128,14 @@
             justify-content: center;
             margin-top: -2vh;
             z-index: 20;
+            opacity: 0;
+              visibility: hidden;
+              transition: opacity 0.2s ease, visibility 0.2s ease;
+        }
+
+         .action-cluster:hover {
+           opacity: 1;
+          visibility: visible;
         }
 
         /* Admin Control Panel Overlay */
