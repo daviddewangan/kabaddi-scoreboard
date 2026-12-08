@@ -166,7 +166,7 @@
         .btn:active { transform: scale(0.96); }
         .btn-start { background: #22c55e; }
         .btn-start:hover { background: #16a34a; }
-        .btn-stop { background: #ef4444; }
+        .btn-stop { background: #ef4444; margin-bottom: 20px }
         .btn-stop:hover { background: #dc2626; }
         
         /* Specialized Warning Button Styling */
@@ -230,7 +230,7 @@
                 <div id="timerDisplay" class="timer-display" onclick="toggleTimer()">20:00</div>
                 
                 <button class="btn btn-dod" onclick="triggerDoOrDieAudio()">DO OR DIE</button>
-                  <button class="btn btn-stop" onclick="resetTimer()" style="margin-bottom:'10px'">RESET</button>
+                  <button class="btn btn-stop" onclick="resetTimer()">RESET</button>
 
                 <div style="display:flex; gap: 8px;">
                     <button class="btn" onclick="adjustTimer(60)">+1m</button>
@@ -245,9 +245,11 @@
                     <button class="btn" onclick="changeScore('pt2', 2)">+2</button>
                     <button class="btn" onclick="changeScore('pt2', 3)">+3</button>
                 </div>
+
+                <video id="myVideo" src="./assets/sounds/30second.mp4" preload="auto"></video>
             </div>
 
-            <video id="myVideo" src="./assets/sounds/30second.mp4" preload="auto"></video>
+          
 
             
         </div>
@@ -270,12 +272,16 @@
     <audio id="3minRemainSound" src="./assets/sounds/3minRemain.mpeg" preload="auto"></audio>
     <audio id="5minRemainSound" src="./assets/sounds/5minRemain.mpeg" preload="auto"></audio>
 
-    <script>
+  <script>
     const video = document.getElementById('myVideo');
 
     video.addEventListener('click', () => {
-      video.currentTime = 0; // Jump back to the very beginning (0 seconds)
-      video.play();          // Play the video
+      if (video.paused) {
+        video.currentTime = 0; // Start from the beginning whenever playing
+        video.play();
+      } else {
+        video.pause();         // Pause without resetting time
+      }
     });
   </script>
 
