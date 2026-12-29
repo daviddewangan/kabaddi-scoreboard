@@ -42,16 +42,6 @@
 
         .board-container { display: flex; flex-direction: column; height: 100vh; }
 
-        .board-title {
-            font-size: 3vh;
-            text-align: center;
-            padding: 1vh 0;
-            background: rgba(0,0,0,0.4);
-            margin: 0;
-            letter-spacing: 5px;
-            font-weight: 700;
-        }
-
         .team-board {
             display: flex;
             height: 15vh;
@@ -86,19 +76,20 @@
 
         .vs { font-size: 8vh; font-weight: bold; color: #c90101; font-style: italic; padding: 0 3vw; }
 
-        .score-board { display: flex; flex: 1; height: 76vh; }
+        .score-board { display: flex; flex: 1; height: 76vh; min-height: 0; }
 
-       .score-section {
+        .score-section {
             flex: 1;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             position: relative;
+            min-width: 0;
         }
         .score-points {
             font-size: 55vh;
-            font-family: 'digital-7', sans-serif; 
+            font-family: 'digital-7', sans-serif;
             line-height: 0.95;
             cursor: pointer;
             user-select: none;
@@ -109,6 +100,7 @@
             font-family: 'digital-7', sans-serif;
             margin-top: 0vh;
             width: 25vw;
+            min-width: 240px;
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -117,26 +109,23 @@
             border-right: 5px solid var(--accent-color);
             box-shadow: 0 0 40px rgba(0,0,0,0.6);
             z-index: 5;
+            overflow: hidden;
+            padding: 1vh 0.75vw;
+            box-sizing: border-box;
         }
 
         .timer-display { font-size: 16vh; font-weight: 400; margin: 0.5vh 0; font-family: 'digital-7', sans-serif; }
 
-        /* Action Row adjustments below metrics */
         .action-cluster {
             display: flex;
             gap: 8px;
             justify-content: center;
             margin-top: -2vh;
             z-index: 20;
+            opacity: 1;
             transition: opacity 0.9s ease, bottom 0.9s ease;
         }
 
-        .action-cluster {
-            opacity:1
-        }
-
-
-        /* Admin Control Panel Overlay */
         .admin-panel {
             position: absolute;
             bottom: 15px;
@@ -171,10 +160,9 @@
         .btn:active { transform: scale(0.96); }
         .btn-start { background: #22c55e; }
         .btn-start:hover { background: #16a34a; }
-        .btn-stop { background: #ef4444; margin-bottom: 10px }
+        .btn-stop { background: #ef4444; margin-bottom: 10px; }
         .btn-stop:hover { background: #dc2626; }
-        
-        /* Specialized Warning Button Styling */
+
         .btn-dod {
             background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
             color: #fff;
@@ -193,19 +181,37 @@
             margin: 1vh 0;
         }
 
-        video {
-         width: 400px;
-          cursor: pointer;
-          display: block;
-          background: transparent;
-          mix-blend-mode: screen; /* Drops black areas so background shows through */
-    }
+        /* Responsive, edge-feathered video blending across all aspect ratios */
+        .video-slot {
+            width: 100%;
+            max-height: 22vh;
+            margin-top: 1vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            isolation: isolate; /* Keeps blend mode scoped to .score-timer */
+        }
+
+        video#myVideo {
+            width: 100%;
+            max-width: 100%;
+            max-height: 22vh;
+            height: auto;
+            object-fit: contain;
+            cursor: pointer;
+            display: block;
+            background: transparent;
+            mix-blend-mode: screen;
+            /* Crush near-black compression artifacts so they don't show on laptops */
+            filter: contrast(1.25) brightness(1.05);
+            -webkit-mask-image: radial-gradient(ellipse 78% 78% at 50% 50%, #000 62%, transparent 100%);
+            mask-image: radial-gradient(ellipse 78% 78% at 50% 50%, #000 62%, transparent 100%);
+        }
     </style>
 </head>
 <body id="mainBody">
 
     <div class="board-container">
-        
         <div class="team-board">
             <div style="flex:1; display:flex; justify-content:center;">
                 <input id="teamName1" class="team_name_form" type="text" value="HOME">
@@ -223,7 +229,7 @@
                     <button class="btn" onclick="changeScore('pt1', -1)">-</button>
                     <button class="btn" onclick="changeScore('pt1', 2)">+2</button>
                     <button class="btn" onclick="changeScore('pt1', 3)">+3</button>
-                     <button class="btn" onclick="resetScore('pt1')">Set 0</button>
+                    <button class="btn" onclick="resetScore('pt1')">Set 0</button>
                 </div>
             </div>
 
@@ -236,16 +242,18 @@
                 </div>
                 <div style="font-size: 2.3vh; font-weight: bold; letter-spacing: 2px; color: rgba(255,255,255,0.7); margin-top: 0.5vh;">TIME REMAINING</div>
                 <div id="timerDisplay" class="timer-display" onclick="toggleTimer()">20:00</div>
-                
+
                 <button class="btn btn-dod" onclick="triggerDoOrDieAudio()">DO OR DIE</button>
-                  <button class="btn btn-stop" onclick="resetTimer()">RESET</button>
+                <button class="btn btn-stop" onclick="resetTimer()">RESET</button>
 
                 <div style="display:flex; gap: 8px;">
                     <button class="btn" onclick="adjustTimer(60)">+1m</button>
                     <button class="btn" onclick="adjustTimer(-60)">-1m</button>
                 </div>
 
-                 <video id="myVideo" src="./assets/sounds/30secondnew.mp4" preload="auto"></video>
+                <div class="video-slot">
+                    <video id="myVideo" src="./assets/sounds/30secondnew.mp4" playsinline preload="auto"></video>
+                </div>
             </div>
 
             <div class="score-section">
@@ -254,15 +262,9 @@
                     <button class="btn" onclick="changeScore('pt2', -1)">-</button>
                     <button class="btn" onclick="changeScore('pt2', 2)">+2</button>
                     <button class="btn" onclick="changeScore('pt2', 3)">+3</button>
-                      <button class="btn" onclick="resetScore('pt2')">Set 0</button>
+                    <button class="btn" onclick="resetScore('pt2')">Set 0</button>
                 </div>
-
-               
             </div>
-
-          
-
-            
         </div>
     </div>
 
@@ -283,31 +285,28 @@
     <audio id="3minRemainSound" src="./assets/sounds/3minRemain1.mpeg" preload="auto"></audio>
     <audio id="5minRemainSound" src="./assets/sounds/5minRemain1.mpeg" preload="auto"></audio>
 
- <script>
-  const video = document.getElementById('myVideo');
-  let resetNextClick = false;
+    <script>
+        const video = document.getElementById('myVideo');
+        let resetNextClick = false;
 
-  video.addEventListener('click', () => {
-    if (!resetNextClick) {
-      // 1st click: start from beginning and play
-      video.currentTime = 0;
-      video.play();
-      resetNextClick = true;
-    } else {
-      // 2nd click: pause and reset to beginning, without playing
-      video.pause();
-      video.currentTime = 0;
-      resetNextClick = false;
-    }
-  });
-</script>
+        video.addEventListener('click', () => {
+            if (!resetNextClick) {
+                video.currentTime = 0;
+                video.play();
+                resetNextClick = true;
+            } else {
+                video.pause();
+                video.currentTime = 0;
+                resetNextClick = false;
+            }
+        });
+    </script>
 
     <script>
-        let timeLeft = 1200; 
+        let timeLeft = 1200;
         let timerId = null;
         let isRunning = false;
-        
-        // Split milestones into discrete tracking monitors
+
         let announced5Min = false;
         let announced3Min = false;
         let announced1Min = false;
@@ -341,8 +340,7 @@
             localStorage.setItem('pk_team2', teamName2Input.value);
             localStorage.setItem('pk_inning', inningInput.value);
             localStorage.setItem('pk_theme', mainBody.className);
-            
-            // Persist all independent audio milestones
+
             localStorage.setItem('pk_announced5Min', announced5Min);
             localStorage.setItem('pk_announced3Min', announced3Min);
             localStorage.setItem('pk_announced1Min', announced1Min);
@@ -351,17 +349,17 @@
         function restoreStateFromStorage() {
             if (localStorage.getItem('pk_timeLeft') !== null) {
                 timeLeft = parseInt(localStorage.getItem('pk_timeLeft'));
-                
+
                 announced5Min = (localStorage.getItem('pk_announced5Min') === 'true');
                 announced3Min = (localStorage.getItem('pk_announced3Min') === 'true');
                 announced1Min = (localStorage.getItem('pk_announced1Min') === 'true');
-                
+
                 pt1Display.innerText = localStorage.getItem('pk_score1');
                 pt2Display.innerText = localStorage.getItem('pk_score2');
                 teamName1Input.value = localStorage.getItem('pk_team1');
                 teamName2Input.value = localStorage.getItem('pk_team2');
                 inningInput.value = localStorage.getItem('pk_inning');
-                
+
                 const savedTheme = localStorage.getItem('pk_theme');
                 mainBody.className = savedTheme;
                 themeSelector.value = savedTheme;
@@ -383,7 +381,7 @@
         function updateTimerDisplay() {
             const minutes = Math.floor(timeLeft / 60);
             const seconds = timeLeft % 60;
-            timerDisplay.innerText = 
+            timerDisplay.innerText =
                 `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
         }
 
@@ -395,29 +393,26 @@
             } else {
                 if (timeLeft > 0) {
                     playAudioTrack('startSound');
-                    
+
                     isRunning = true;
                     timerId = setInterval(() => {
                         timeLeft--;
                         updateTimerDisplay();
-                        
+
                         if (timeLeft % 5 === 0) commitStateToStorage();
 
-                        // 5 Mins Remaining Check (300 Seconds)
                         if (timeLeft === 308 && !announced5Min) {
                             playAudioTrack('5minRemainSound');
                             announced5Min = true;
                             commitStateToStorage();
                         }
 
-                        // 3 Mins Remaining Check (180 Seconds)
                         if (timeLeft === 188 && !announced3Min) {
                             playAudioTrack('3minRemainSound');
                             announced3Min = true;
                             commitStateToStorage();
                         }
 
-                        // 1 Min Remaining Check (60 Seconds)
                         if (timeLeft === 68 && !announced1Min) {
                             playAudioTrack('warningSound');
                             announced1Min = true;
@@ -439,12 +434,11 @@
             clearInterval(timerId);
             isRunning = false;
             timeLeft = 1200;
-            
-            // Clean slate milestones resets
+
             announced5Min = false;
             announced3Min = false;
             announced1Min = false;
-            
+
             updateTimerDisplay();
             commitStateToStorage();
         }
@@ -452,12 +446,11 @@
         function adjustTimer(amount) {
             timeLeft += amount;
             if (timeLeft < 0) timeLeft = 0;
-            
-            // Dynamic back-tracking recovery reset conditions if timeline shifts up manually
+
             if (timeLeft > 300) announced5Min = false;
             if (timeLeft > 180) announced3Min = false;
             if (timeLeft > 60)  announced1Min = false;
-            
+
             updateTimerDisplay();
             commitStateToStorage();
         }
@@ -470,11 +463,11 @@
             commitStateToStorage();
         }
 
-       function resetScore(id) {
-          const el = document.getElementById(id);
-          const score = 0;
-          el.innerText = score.toString().padStart(2, '0');
-          commitStateToStorage();
+        function resetScore(id) {
+            const el = document.getElementById(id);
+            const score = 0;
+            el.innerText = score.toString().padStart(2, '0');
+            commitStateToStorage();
         }
 
         function changeTheme(themeClass) {
