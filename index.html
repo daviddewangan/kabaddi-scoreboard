@@ -142,18 +142,25 @@
             bottom: 5px;
             left: 50%;
             transform: translateX(-50%);
-            background: rgba(0,0,0,0.85);
+            background: transparent;
             padding: 5px 15px;
             border-radius: 35px;
             display: flex;
             gap: 10px;
-            opacity: 0.3;
-            transition: opacity 0.3s ease, bottom 0.3s ease;
+            opacity: 0;
+            transition: opacity 0.3s ease, bottom 0.3s ease, background 0.3s ease, border-color 0.3s ease;
             z-index: 100;
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: none;
+            border: 1px solid transparent;
         }
-        .admin-panel:hover { opacity: 1; bottom: 20px; }
+        
+        .admin-panel:hover {
+            opacity: 1;
+            bottom: 20px;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
 
         .btn {
             padding: 10px 22px;
